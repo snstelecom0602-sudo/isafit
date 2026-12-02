@@ -458,10 +458,11 @@ const AFFILIATE_LINKS = {
 ================================================================= */
 const DEMO_MODE = true;
 const DEAL_ITEMS = [
-  { id:1, cat:'tv',        platform:'coupang', name:'물걸레 겸용 로봇청소기 (자동 먼지비움)',  price:399000, was:529000, img:'', icon:'bot',            link:'#COUPANG_DEAL_1', postedAt:'2026-12-02T08:30' },
-  { id:2, cat:'fabric',    platform:'ohouse',  name:'100% 암막커튼 2장 세트 (사이즈 맞춤)',     price:39900,  was:59000,  img:'', icon:'blinds',         link:'#OHOUSE_DEAL_2',  postedAt:'2026-12-02T07:10' },
-  { id:3, cat:'living',    platform:'coupang', name:'푸시풀 디지털 도어락 (지문·카드·번호)',    price:189000, was:249000, img:'', icon:'lock-keyhole',   link:'#COUPANG_DEAL_3', postedAt:'2026-12-01T21:00' },
-  { id:4, cat:'furniture', platform:'ohouse',  name:'5단 슬라이딩 틈새 수납장',                  price:54900,  was:79000,  img:'', icon:'archive',        link:'#OHOUSE_DEAL_4',  postedAt:'2026-12-01T18:40' },
+  /* 1~4번은 실제 쿠팡 파트너스 링크 상품 (가격은 2026-12-02 확인 기준, 링크에서 실시간 확인) */
+  { id:1, cat:'living',    platform:'coupang', name:'로보락 S10 MaxV Ultra 로봇청소기',            price:1590000, was:1890000, img:'', icon:'bot',        link:'https://link.coupang.com/a/i9JFgopSoe', postedAt:'2026-12-02T22:50' },
+  { id:2, cat:'fabric',    platform:'coupang', name:'해움창 비침없는 나비주름 쉬폰커튼',            price:104400,  was:0,       img:'', icon:'blinds',     link:'https://link.coupang.com/a/i9JHJ1dYgS', postedAt:'2026-12-02T22:50' },
+  { id:3, cat:'furniture', platform:'coupang', name:'탐사 원터치 접이식 철재 트롤리 3단',           price:19290,   was:0,       img:'', icon:'archive',    link:'https://link.coupang.com/a/i9JMfWPOjA', postedAt:'2026-12-02T22:50' },
+  { id:4, cat:'tv',        platform:'coupang', name:'TCL 아이팔콘 4K Google TV 65인치 (65U65A, 스탠드형)', price:602650, was:0, img:'', icon:'tv',       link:'https://link.coupang.com/a/i9JQOYuJmm', postedAt:'2026-12-02T22:50' },
   { id:5, cat:'living',    platform:'coupang', name:'대용량 물티슈 100매 x 10팩 (캡형)',         price:12900,  was:0,      img:'', icon:'package',        link:'#COUPANG_DEAL_5', postedAt:'2026-12-01T15:20' },
   { id:6, cat:'tv',        platform:'coupang', name:'55인치 4K UHD 스마트 TV (벽걸이 설치 포함)', price:549000, was:699000, img:'', icon:'tv',             link:'#COUPANG_DEAL_6', postedAt:'2026-12-01T11:00' },
   { id:7, cat:'furniture', platform:'ohouse',  name:'원목 무드 거실 수납장 1200',               price:129000, was:169000, img:'', icon:'library',        link:'#OHOUSE_DEAL_7',  postedAt:'2026-11-30T20:00' },
@@ -882,7 +883,7 @@ function dealCard(it){
     <div class="info">
       <div><span class="badge">${cat}</span></div>
       <div class="name">${esc(it.name)}</div>
-      <div class="price num">${off ? `<span class="off">${off}%</span>` : ''}${it.price.toLocaleString('ko-KR')}원${it.was > it.price ? `<s>${it.was.toLocaleString('ko-KR')}원</s>` : ''}</div>
+      <div class="price num">${off ? `<span class="off">${off}%</span>` : ''}${it.price > 0 ? `${it.price.toLocaleString('ko-KR')}원` : '쿠팡에서 실시간 가격 확인'}${it.was > it.price ? `<s>${it.was.toLocaleString('ko-KR')}원</s>` : ''}</div>
       <div class="meta"><span class="badge ${pf[0]}">${pf[1]}</span><span>${ago(it.postedAt)}</span></div>
     </div></a>`;
 }
@@ -891,7 +892,7 @@ function renderDeals(){
   $$('#dealCats .chip').forEach(c => c.onclick = () => { dealCat = c.dataset.cat; renderDeals(); });
   const q = $('#dealQ').value.trim().toLowerCase();
   const list = DEAL_ITEMS.filter(it => (dealCat === 'all' || it.cat === dealCat) && (!q || it.name.toLowerCase().includes(q)));
-  $('#dealDemo').innerHTML = DEMO_MODE ? `<div class="box box-warn" style="margin-top:12px">예시 상품이에요. 가격·재고는 링크에서 꼭 확인하세요.</div>` : '';
+  $('#dealDemo').innerHTML = DEMO_MODE ? `<div class="box box-warn" style="margin-top:12px">1~4번은 실제 상품(가격은 2026-12-02 확인 기준), 5~8번은 예시 상품이에요. 가격·재고는 링크에서 꼭 확인하세요.</div>` : '';
   $('#dealList').innerHTML = list.length ? list.map(dealCard).join('') : `<p class="sub" style="padding:28px 0;text-align:center">검색 결과가 없어요.</p>`;
   $('#homeDeals').innerHTML = DEAL_ITEMS.slice(0, 4).map(dealCard).join('');
   icons();

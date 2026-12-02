@@ -233,10 +233,9 @@
 
   /* [비용 계산기] 860px 이상 — 입력 왼쪽 / 결과 오른쪽 2열 (역산기 모드 포함) */
   @media (min-width:860px){
-    #p-calc{display:grid;grid-template-columns:minmax(0,410px) minmax(0,1fr);grid-template-rows:auto auto;column-gap:24px;row-gap:12px;align-items:start}
-    #p-calc > .mode{grid-column:1;grid-row:1;margin-bottom:0}
-    #p-calc > #fwdCard,#p-calc > #revCard{grid-column:1;grid-row:2;margin-top:0}
-    #p-calc > #calcResult{grid-column:2;grid-row:1 / span 2;margin-top:0!important}
+    #p-calc{display:grid;grid-template-columns:minmax(0,410px) minmax(0,1fr);column-gap:24px;align-items:start}
+    #p-calc > .calcIn{grid-column:1;grid-row:1}
+    #p-calc > #calcResult{grid-column:2;grid-row:1;margin-top:0!important}
   }
 
   /* PC 넓은 화면 (960px 이상) 미세 조정 */
@@ -299,6 +298,7 @@
 
     <!-- 계산기 -->
     <section class="panel" id="p-calc">
+     <div class="calcIn">
       <div class="mode" role="group" aria-label="계산 방식" id="segMode">
         <button data-v="fwd"><i data-lucide="calculator"></i>집값 → 필요 현금</button>
         <button data-v="rev"><i data-lucide="wallet"></i>내 현금 → 최대 집값</button>
@@ -390,6 +390,7 @@
           <div class="hint">고른 평수에 맞춰 포장이사·입주청소 예시값이 채워져요. 결과에서 직접 수정할 수 있어요.</div>
         </div>
       </div>
+     </div>
 
       <div id="calcResult" class="stack" style="margin-top:12px"></div>
     </section>

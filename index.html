@@ -740,7 +740,7 @@ function renderRev(){
     </div>
     <div class="card">
       <div class="h2" style="margin-bottom:6px">실비 항목 직접 수정</div>
-      <p class="note" style="margin:0 0 6px">밭은 견적으로 버꾸면 살 수 있는 최대 집값이 바로 다시 계산돼요.</p>
+      <p class="note" style="margin:0 0 6px">받은 견적으로 바꾸면 살 수 있는 최대 집값이 바로 다시 계산돼요.</p>
       ${costEdit('move', '포장이사', '만원')}${costEdit('clean', '입주청소', '만원')}${costEdit('repair', '도배·수리', '만원')}
       ${isJeonse ? '' : costEdit('lawyer', '법무사 보수', '만원') + costEdit('bond', '채권 할인비용', '만원', S.costs.bond ?? bondDefault)}
       ${isJeonse ? costEdit('guarRate', '보증보험 연 요율', '%') : ''}
@@ -770,7 +770,7 @@ function partnerCard(){
     <div class="h2">이사 가기 전 견적·지원금 챙기기</div>
     <p class="note" style="margin:4px 0 12px">인터넷 설치·이전, 포장이사 비교견적, 입주청소 견적을 미리 받아 두면 잔금 날 필요한 현금을 정확히 맞출 수 있어요.</p>
     <div class="partner">${rows}</div>
-    <p class="note" style="margin:10px 0 0">가입·계약 전 악정 기간과 위약금, 추가 요금을 꼭 확인하세요. 표시된 견적은 업체에 따라 달라져요.</p>
+    <p class="note" style="margin:10px 0 0">가입·계약 전 약정 기간과 위약금, 추가 요금을 꼭 확인하세요. 표시된 견적은 업체에 따라 달라져요.</p>
   </div>`;
 }
 function renderPartner(){

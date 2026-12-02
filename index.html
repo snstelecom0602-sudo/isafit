@@ -582,7 +582,7 @@ bindSeg('segROwn', 'own');
 $$('#segMode button').forEach(b => b.onclick = () => setMode(b.dataset.v));
 /* 평수 칩은 두 모드가 같은 실비 예시값(COST_PRESET)을 함께 써요 */
 function bindPyChips(id){ $$(`#${id} button`).forEach(b => b.onclick = () => { S.py = b.dataset.v; const p = COST_PRESET[S.py]; S.costs.move = p.move; S.costs.clean = p.clean; save(); syncCalc(); }); }
-bindPyChips('#chipPy'); bindPyChips('#chipRPy');
+bindPyChips('chipPy'); bindPyChips('chipRPy');
 const numOnly = v => +String(v).replace(/[^\d]/g, '') || 0;
 function bindNum(sel, key){ $(sel).addEventListener('input', e => { S[key] = numOnly(e.target.value); e.target.value = S[key] ? S[key].toLocaleString('ko-KR') : ''; save(); renderCalc(); kor(); }); }
 bindNum('#inAmt', 'amt'); bindNum('#inRent', 'rent'); bindNum('#inLoan', 'loan');

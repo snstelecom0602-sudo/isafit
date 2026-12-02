@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>이사핏</title>
+<meta name="description" content="매매·전세·월세 중개보수, 취득세, 인지세, 이사·청소비까지 잔금 날 집값 외에 필요한 현금을 한 번에 계산하고 입주 핫딜과 이사 체크리스트를 확인하세요.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root{
+    --bg:#F7F8FA; --card:#FFFFFF; --line:#EBECEF; --ink:#191F28; --sub:#4E5968; --muted:#8B95A1;
+    --main:#1B3B5F; --main-soft:#EEF2F7; --accent:#E14B5A; --accent-soft:#FDEEF0;
+    --ok:#1F7A4D; --ok-soft:#E9F6EF; --warn-soft:#FFF6E5;
+    --coupang:#E52528; --ohouse:#35C5F0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-weight:400;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer;background:none;border:0}
+  a{color:inherit;text-decoration:none}
+  .num{font-variant-numeric:tabular-nums}
+  svg.lucide{width:18px;height:18px;stroke-width:1.8;flex:none}
+  .app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative}
+
+  /* 헤더 + 탭 */
+  .top{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid var(--line)}
+  .hdr{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;color:var(--main);letter-spacing:-.3px}
+  .logo .mark{width:28px;height:28px;border-radius:8px;background:var(--main);color:#fff;display:grid;place-items:center}
+  .logo .mark svg{width:16px;height:16px}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr)}
+  .tab{height:44px;font-size:14px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;display:flex;align-items:center;justify-content:center;gap:4px}
+  .tab[aria-selected=true]{color:var(--main);border-bottom-color:var(--main)}
+  .tab svg{width:16px;height:16px}
+
+  main{padding:16px 16px 40px}
+  .panel{display:none} .panel.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .card + .card,.stack > * + *{margin-top:12px}
+  .h2{font-size:17px;font-weight:700;letter-spacing:-.2px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .h2 a,.h2 button{font-size:13px;font-weight:500;color:var(--muted);display:flex;align-items:center;gap:2px}
+  .h2 svg{width:14px;height:14px}
+  .sub{color:var(--sub);font-size:14px}
+  .muted{color:var(--muted)}
+  .small{font-size:12.5px}
+  .sec{margin-top:24px}
+  .sec > .h2{margin-bottom:10px;padding:0 2px}
+
+  /* 버튼 */
+  .btn{display:flex;align-items:center;justify-content:center;gap:6px;height:52px;border-radius:12px;font-weight:700;font-size:16px;width:100%}
+  .btn-main{background:var(--main);color:#fff}
+  .btn-line{border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;font-size:15px;height:48px}
+  .seg{display:grid;gap:6px;background:var(--bg);padding:4px;border-radius:12px}
+  .seg button{height:40px;border-radius:9px;font-size:14px;font-weight:600;color:var(--sub)}
+  .seg button[aria-pressed=true]{background:#fff;color:var(--main);box-shadow:0 1px 2px rgba(0,0,0,.06);border:1px solid var(--line)}
+  .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13.5px;font-weight:600;color:var(--sub)}
+  .chip[aria-pressed=true]{background:var(--main);border-color:var(--main);color:#fff}
+  .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+  .quick button{height:34px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:600;color:var(--sub)}
+
+  /* 입력 */
+  .field{margin-top:18px}
+  .field:first-child{margin-top:0}
+  .label{font-size:13.5px;font-weight:600;color:var(--sub);margin-bottom:8px;display:flex;justify-content:space-between}
+  .inp{display:flex;align-items:center;height:52px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:#fff}
+  .inp:focus-within{border-color:var(--main)}
+  .inp input{flex:1;min-width:0;border:0;outline:0;font-size:18px;font-weight:600;background:transparent}
+  .inp span{color:var(--muted);font-weight:500;margin-left:6px;white-space:nowrap}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+
+  /* 홈 */
+  .hero{padding:26px 20px 20px}
+  .hero h1{font-size:24px;line-height:1.35;font-weight:700;letter-spacing:-.5px}
+  .hero h1 em{font-style:normal;color:var(--main)}
+  .hero p{margin:8px 0 18px}
+
+  /* 결과 */
+  .total{background:var(--main);color:#fff;border-radius:16px;padding:20px;border:0}
+  .total .k{font-size:13.5px;opacity:.8}
+  .total .v{font-size:32px;font-weight:700;letter-spacing:-.5px;margin-top:4px}
+  .total .v small{font-size:18px;font-weight:600;margin-left:2px}
+  .total .row2{display:flex;gap:8px;margin-top:14px}
+  .total .row2 button{flex:1;height:42px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px}
+  .bars .b{margin-top:12px}
+  .bars .b:first-child{margin-top:0}
+  .bars .t{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+  .bars .t b{font-weight:600}
+  .bar{height:8px;border-radius:99px;background:var(--bg);overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;background:var(--main)}
+  details{border-top:1px solid var(--line)}
+  details:first-of-type{border-top:0}
+  summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:14px 0;font-weight:600;font-size:15px;cursor:pointer;gap:8px}
+  summary::-webkit-details-marker{display:none}
+  summary .amt{margin-left:auto;font-weight:700}
+  summary svg{transition:transform .2s;color:var(--muted)}
+  details[open] summary svg{transform:rotate(180deg)}
+  .dl{padding:0 0 14px}
+  .dl .r{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding:4px 0;color:var(--sub)}
+  .dl .r span:last-child{text-align:right;color:var(--ink);font-weight:500}
+  .note{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55}
+  .box{border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.55}
+  .box-warn{background:var(--warn-soft);color:#7A4B00}
+  .box-ok{background:var(--ok-soft);color:var(--ok)}
+  .box-accent{background:var(--accent-soft);color:#9E2232}
+  .edit{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .edit:last-child{border-bottom:0}
+  .edit label{flex:1;font-size:14px;font-weight:500}
+  .edit .inp{height:42px;width:132px;padding:0 10px}
+  .edit .inp input{font-size:15px;text-align:right}
+
+  /* 핫딜 */
+  .search{display:flex;align-items:center;gap:8px;height:46px;border-radius:12px;background:#fff;border:1px solid var(--line);padding:0 14px;color:var(--muted)}
+  .search input{flex:1;border:0;outline:0;font-size:15px;background:transparent;color:var(--ink)}
+  .deal{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .deal:last-child{border-bottom:0}
+  .thumb{width:84px;height:84px;border-radius:12px;background:var(--main-soft);border:1px solid var(--line);flex:none;display:grid;place-items:center;color:var(--main);overflow:hidden}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .thumb svg{width:30px;height:30px;stroke-width:1.5}
+  .deal .info{flex:1;min-width:0;display:flex;flex-direction:column}
+  .badge{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:5px;font-size:11.5px;font-weight:600;background:var(--bg);color:var(--sub)}
+  .pf-coupang{background:#FDECEC;color:var(--coupang)}
+  .pf-ohouse{background:#E6F8FE;color:#0B8DB8}
+  .deal .name{font-size:14.5px;font-weight:500;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .deal .price{font-size:16px;font-weight:700;margin-top:auto;padding-top:4px}
+  .deal .price s{font-size:12.5px;color:var(--muted);font-weight:400;margin-left:4px}
+  .deal .price .off{color:var(--accent);margin-right:4px}
+  .deal .meta{display:flex;justify-content:space-between;align-items:center;margin-top:2px;font-size:12px;color:var(--muted)}
+  .aff{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .aff a,.aff button{height:44px;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;background:#fff;width:100%}
+  .aff a.c,.aff button.c{color:var(--coupang)} .aff a.o,.aff button.o{color:#0B8DB8}
+  .aff a svg,.aff button svg{width:15px;height:15px}
+
+  /* 체크리스트 */
+  .stage{position:relative;padding-left:22px}
+  .stage::before{content:"";position:absolute;left:6px;top:26px;bottom:-12px;width:1px;background:var(--line)}
+  .stage:last-child::before{display:none}
+  .stage .dot{position:absolute;left:0;top:6px;width:13px;height:13px;border-radius:50%;border:2px solid var(--main);background:#fff}
+  .stage.done .dot{background:var(--main)}
+  .stage + .stage{margin-top:12px}
+  .stage-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+  .stage-h b{font-size:16px}
+  .ck{border-bottom:1px solid var(--line);padding:2px 0}
+  .ck:last-child{border-bottom:0}
+  .ck-row{display:flex;align-items:center;gap:10px;padding:10px 0;width:100%;text-align:left}
+  .ck-box{width:22px;height:22px;border-radius:6px;border:1.5px solid #C9CED6;display:grid;place-items:center;flex:none;color:#fff}
+  .ck-box svg{width:14px;height:14px;stroke-width:3;opacity:0}
+  .ck.on .ck-box{background:var(--main);border-color:var(--main)}
+  .ck.on .ck-box svg{opacity:1}
+  .ck.on .ck-t{color:var(--muted);text-decoration:line-through}
+  .ck-t{flex:1;font-size:14.5px;font-weight:500}
+  .ck-tip{display:none;margin:0 0 10px 32px;font-size:13px;color:var(--ok);background:var(--ok-soft);border-radius:10px;padding:9px 12px;line-height:1.5}
+  .ck.open .ck-tip{display:block}
+  .ck-tip .aff{margin-top:8px}
+  .prog{height:6px;border-radius:99px;background:var(--bg);overflow:hidden;margin-top:10px}
+  .prog i{display:block;height:100%;background:var(--main);transition:width .3s}
+
+  footer{padding:24px 18px 40px;font-size:12px;color:var(--muted);line-height:1.6;border-top:1px solid var(--line);background:#fff}
+  #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,12px);background:#191F28;color:#fff;font-size:14px;font-weight:500;padding:11px 18px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:60;white-space:nowrap}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* 계산 모드 토글 */
+  .mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:12px}
+  .mode button{height:46px;border-radius:10px;font-size:14px;font-weight:700;color:var(--sub);display:flex;align-items:center;justify-content:center;gap:5px;letter-spacing:-.3px}
+  .mode button[aria-pressed=true]{background:var(--main);color:#fff}
+  .mode button svg{width:16px;height:16px}
+
+  /* 역산기 요약 */
+  .kv{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;color:var(--sub);padding:6px 0}
+  .kv b{font-weight:700;color:var(--ink)}
+  .kv.sep{border-top:1px solid var(--line);margin-top:6px;padding-top:12px}
+
+  /* 견적·가입 제휴 카드 */
+  .partner > * + *{margin-top:8px}
+  .partner a,.partner button{display:flex;align-items:center;gap:11px;width:100%;min-height:58px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:left}
+  .partner a:active,.partner button:active{background:var(--bg)}
+  .partner .ic{width:36px;height:36px;border-radius:11px;background:var(--main-soft);color:var(--main);display:grid;place-items:center;flex:none}
+  .partner .ic svg{width:18px;height:18px}
+  .partner .tx{flex:1;min-width:0}
+  .partner .tx b{display:block;font-size:14.5px;font-weight:700;letter-spacing:-.2px}
+  .partner .tx span{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+  .partner .go{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="hdr">
+      <div class="logo"><span class="mark"><i data-lucide="house"></i></span>이사핏</div>
+      <button id="hdrShare" class="small muted" style="display:flex;align-items:center;gap:4px"><i data-lucide="share-2"></i>공유</button>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="home"><i data-lucide="house"></i>홈</button>
+      <button class="tab" role="tab" data-tab="calc"><i data-lucide="calculator"></i>비용 계산기</button>
+      <button class="tab" role="tab" data-tab="deal"><i data-lucide="tag"></i>입주 핫딜</button>
+      <button class="tab" role="tab" data-tab="check"><i data-lucide="list-checks"></i>이사 체크</button>
+    </nav>
+  </div>
+
+  <main>
+    <!-- 홈 -->
+    <section class="panel" id="p-home">
+      <div class="card hero">
+        <h1>집값 외에 통장에<br><em>얼마가 더 필요할까?</em></h1>
+        <p class="sub">중개보수·취득세·인지세·이사비까지 잔금 날 필요한 현금을 한 번에 계산해요.</p>
+        <button class="btn btn-main" data-go="calc"><i data-lucide="calculator"></i>내 이사 부대비용 계산하기</button>
+        <button class="btn btn-line" style="margin-top:8px" data-revmode="1"><i data-lucide="wallet"></i>내 현금으로 살 수 있는 집값 보기</button>
+      </div>
+      <div class="sec" id="homePartner" style="display:none"></div>
+      <div class="sec">
+        <div class="h2">오늘의 입주·이사 핫딜 TOP 4 <button data-go="deal">전체보기<i data-lucide="chevron-right"></i></button></div>
+        <div class="card" style="padding:4px 16px" id="homeDeals"></div>
+      </div>
+      <div class="sec">
+        <div class="h2">D-day별 꼭 챙길 이사 체크리스트 <button data-go="check">전체보기<i data-lucide="chevron-right"></i></button></div>
+        <div class="card" id="homeCheck"></div>
+      </div>
+    </section>
+
+    <!-- 계산기 -->
+    <section class="panel" id="p-calc">
+      <div class="mode" role="group" aria-label="계산 방식" id="segMode">
+        <button data-v="fwd"><i data-lucide="calculator"></i>집값 → 필요 현금</button>
+        <button data-v="rev"><i data-lucide="wallet"></i>내 현금 → 최대 집값</button>
+      </div>
+      <div class="card" id="fwdCard">
+        <div class="field">
+          <div class="label">거래 유형</div>
+          <div class="seg" style="grid-template-columns:repeat(3,1fr)" id="segType">
+            <button data-v="sale">매매</button><button data-v="jeonse">전세</button><button data-v="wolse">월세</button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="label"><span id="amtLabel">매매가</span><span class="num muted" id="amtKor"></span></div>
+          <div class="inp"><input id="inAmt" type="text" inputmode="numeric" placeholder="0" class="num"><span>만원</span></div>
+          <div class="quick">
+            <button data-add="10000">+1억</button><button data-add="5000">+5천</button><button data-add="1000">+1천</button><button data-add="0">초기화</button>
+          </div>
+        </div>
+        <div class="field" id="rentField">
+          <div class="label"><span>월세</span><span class="num muted" id="rentKor"></span></div>
+          <div class="inp"><input id="inRent" type="text" inputmode="numeric" placeholder="0" class="num"><span>만원/월</span></div>
+          <div class="quick">
+            <button data-addr="50">+50만</button><button data-addr="10">+10만</button><button data-addr="5">+5만</button><button data-addr="0">초기화</button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="label">전용면적</div>
+          <div class="seg" style="grid-template-columns:1fr 1fr" id="segArea">
+            <button data-v="le85">85㎡ 이하 (국민평형)</button><button data-v="gt85">85㎡ 초과</button>
+          </div>
+          <div class="chips" style="margin-top:8px" id="chipPy">
+            <button class="chip" data-v="10">10평대</button><button class="chip" data-v="20">20평대</button><button class="chip" data-v="30">30평대</button><button class="chip" data-v="40">40평대 이상</button>
+          </div>
+        </div>
+        <div class="field" id="ownField">
+          <div class="label">주택 조건</div>
+          <div class="seg" style="grid-template-columns:1fr 1fr" id="segOwn">
+            <button data-v="first">생애최초</button><button data-v="one">무주택·1주택</button>
+          </div>
+          <div class="hint">일시적 2주택·다주택 중과세(8~12%)는 이 계산기에 반영되지 않아요. 세무사 확인이 필요해요.</div>
+        </div>
+        <div class="field">
+          <div class="label"><span id="loanLabel">대출 예정액 (선택)</span><span class="num muted" id="loanKor"></span></div>
+          <div class="inp"><input id="inLoan" type="text" inputmode="numeric" placeholder="없으면 비워 두세요" class="num"><span>만원</span></div>
+          <div class="hint">대출 약정서 인지세 계산에만 써요.</div>
+        </div>
+      </div>
+
+      <!-- 역산기: 내 현금 → 최대 집값 -->
+      <div class="card" id="revCard" style="display:none">
+        <div class="field">
+          <div class="label">거래 유형</div>
+          <div class="seg" style="grid-template-columns:1fr 1fr" id="segRType">
+            <button data-v="sale">매매</button><button data-v="jeonse">전세</button>
+          </div>
+          <div class="hint">역산기는 매매와 전세만 계산해요. 월세는 [집값 → 필요 현금]에서 확인하세요.</div>
+        </div>
+        <div class="field">
+          <div class="label"><span>보유 현금</span><span class="num muted" id="cashKor"></span></div>
+          <div class="inp"><input id="inCash" type="text" inputmode="numeric" placeholder="0" class="num"><span>만원</span></div>
+          <div class="quick">
+            <button data-cash="1000">+1천</button><button data-cash="5000">+5천</button><button data-cash="10000">+1억</button><button data-cash="0">초기화</button>
+          </div>
+          <div class="hint">집값에 보탤 수 있는 내 돈이에요. 기존 집을 팔아 들어올 돈·전세보증금 반환금도 포함해 주세요.</div>
+        </div>
+        <div class="field">
+          <div class="label"><span>대출 가능액</span><span class="num muted" id="loanCapKor"></span></div>
+          <div class="inp"><input id="inLoanCap" type="text" inputmode="numeric" placeholder="없으면 비워 두세요" class="num"><span>만원</span></div>
+          <div class="hint">은행·보증기관에서 미리 확인한 한도로 넣으면 더 정확해요. 전세는 전세자금대출 한도예요.</div>
+        </div>
+        <div class="field">
+          <div class="label">전용면적</div>
+          <div class="seg" style="grid-template-columns:1fr 1fr" id="segRArea">
+            <button data-v="le85">85㎡ 이하 (국민평형)</button><button data-v="gt85">85㎡ 초과</button>
+          </div>
+        </div>
+        <div class="field" id="revOwnField">
+          <div class="label">주택 조건</div>
+          <div class="seg" style="grid-template-columns:1fr 1fr" id="segROwn">
+            <button data-v="first">생애최초</button><button data-v="one">무주택·1주택</button>
+          </div>
+          <div class="hint">일시적 2주택·다주택 중과세(8~12%)는 반영되지 않아요. 세무사 확인이 필요해요.</div>
+        </div>
+        <div class="field">
+          <div class="label"><span>평수</span><span class="muted small" style="font-weight:400">이사·청소비 예시값</span></div>
+          <div class="chips" id="chipRPy">
+            <button class="chip" data-v="10">10평대</button><button class="chip" data-v="20">20평대</button><button class="chip" data-v="30">30평대</button><button class="chip" data-v="40">40평대 이상</button>
+          </div>
+          <div class="hint">고른 평수에 맞춰 포장이사·입주청소 예시값이 채워져요. 결과에서 직접 수정할 수 있어요.</div>
+        </div>
+      </div>
+
+      <div id="calcResult" class="stack" style="margin-top:12px"></div>
+    </section>
+
+    <!-- 핫딜 -->
+    <section class="panel" id="p-deal">
+      <label class="search"><i data-lucide="search"></i><input id="dealQ" type="search" placeholder="상품명·브랜드 검색"></label>
+      <div class="chips" style="margin-top:10px" id="dealCats"></div>
+      <div id="dealDemo"></div>
+      <div class="card" style="padding:2px 16px;margin-top:12px" id="dealList"></div>
+    </section>
+
+    <!-- 체크리스트 -->
+    <section class="panel" id="p-check">
+      <div class="card">
+        <div class="h2">이사 준비 진행률 <span class="num" id="ckPct" style="font-size:15px;color:var(--main)"></span></div>
+        <div class="prog"><i id="ckBar"></i></div>
+        <p class="note">항목을 누르면 체크되고 바로 아래에 실전 팁이 열려요. 기록은 이 기기에만 저장돼요.</p>
+      </div>
+      <div class="card" style="margin-top:12px" id="ckList"></div>
+      <button class="btn btn-line" style="margin-top:12px" id="ckReset"><i data-lucide="rotate-ccw"></i>체크 기록 초기화</button>
+    </section>
+  </main>
+
+  <footer>
+    <p><b>이 페이지는 쿠팡 파트너스·오늘의집 등 제휴 활동의 일환으로 일정액의 수수료를 제공받을 수 있습니다. 세금 및 중개보수는 참고용이며 실제 계약 시 관할 구청·세무사·공인중개사 확인이 필요합니다.</b></p>
+    <p style="margin-top:8px">2026년 12월 기준 공개 자료로 계산했어요. 중개보수는 법정 상한이며 협의로 낮출 수 있어요. 입력값은 서버로 전송되지 않고 이 기기에만 저장돼요.</p>
+  </footer>
+</div>
+<div id="toast"></div>
+
+<script>
+/* =================================================================
+   ★ 제휴 링크 설정 — 여기만 바꾸면 페이지 전체에 반영됩니다 ★
+   coupang: 쿠팡 파트너스 단축 URL (https://link.coupang.com/a/xxxx)
+   ohouse : 오늘의집 제휴 URL
+   비워 두면('') 해당 버튼이 숨겨집니다.
+================================================================= */
+const AFFILIATE_LINKS = {
+  /* 견적·가입 제휴 — [비용 계산기] 결과와 [홈]의 '이사 가기 전 견적·지원금 챙기기' 카드에 쓰여요.
+     url을 비워 두면('') 그 버튼이 숨겨집니다. "#PARTNER_..."는 '아직 링크를 연결하지 않았다'는 뜻이에요. */
+  internet:       { url: '#PARTNER_INTERNET', label: '인터넷·TV 가입/이전', icon: 'wifi',     sub: '설치·이전 무료 상담' },
+  moving_quote:   { url: '#PARTNER_MOVING',   label: '포장이사 비교견적',   icon: 'truck',    sub: '3곳 견적 한 번에' },
+  cleaning_quote: { url: '#PARTNER_CLEANING', label: '입주청소 견적',       icon: 'sparkles', sub: '평수별 최저가 확인' },
+  essentials: { coupang: '#COUPANG_ESSENTIALS', ohouse: '#OHOUSE_ESSENTIALS', label: '입주 필수템' },
+  grout:      { coupang: '#COUPANG_GROUT',      ohouse: '#OHOUSE_GROUT',      label: '줄눈 시공 키트' },
+  screen:     { coupang: '#COUPANG_SCREEN',     ohouse: '#OHOUSE_SCREEN',     label: '방충망·모헤어' },
+  multitap:   { coupang: '#COUPANG_MULTITAP',   ohouse: '#OHOUSE_MULTITAP',   label: '멀티탭·정리함' },
+  doorlock:   { coupang: '#COUPANG_DOORLOCK',   ohouse: '#OHOUSE_DOORLOCK',   label: '도어락' },
+  gift:       { coupang: '#COUPANG_GIFT',       ohouse: '',                    label: '입주 떡·이웃 선물' },
+  box:        { coupang: '#COUPANG_BOX',        ohouse: '#OHOUSE_BOX',        label: '이사 박스·테이프' },
+  clean:      { coupang: '#COUPANG_CLEAN',      ohouse: '#OHOUSE_CLEAN',      label: '청소 세제·도구' },
+};
+
+/* =================================================================
+   ★ 핫딜 목록 — DEAL_ITEMS 배열만 고치면 됩니다 ★
+   - platform: 'coupang' 또는 'ohouse'
+   - link    : 제휴 URL
+   - price / was(정가, 없으면 0): 원 단위 숫자
+   - img     : 상품 이미지 URL (비우면 카테고리 아이콘 표시)
+   - cat     : 'tv' 가전·TV / 'furniture' 가구·수납 / 'fabric' 패브릭·커튼 / 'living' 청소·생활
+   - postedAt: 등록 시각 (예: '2026-12-02T09:00')
+   ※ 아래는 예시 데이터입니다. 실제 상품·가격으로 바꾼 뒤 DEMO_MODE를 false로 바꾸세요.
+================================================================= */
+const DEMO_MODE = true;
+const DEAL_ITEMS = [
+  { id:1, cat:'tv',        platform:'coupang', name:'물걸레 겸용 로봇청소기 (자동 먼지비움)',  price:399000, was:529000, img:'', icon:'bot',            link:'#COUPANG_DEAL_1', postedAt:'2026-12-02T08:30' },
+  { id:2, cat:'fabric',    platform:'ohouse',  name:'100% 암막커튼 2장 세트 (사이즈 맞춤)',     price:39900,  was:59000,  img:'', icon:'blinds',         link:'#OHOUSE_DEAL_2',  postedAt:'2026-12-02T07:10' },
+  { id:3, cat:'living',    platform:'coupang', name:'푸시풀 디지털 도어락 (지문·카드·번호)',    price:189000, was:249000, img:'', icon:'lock-keyhole',   link:'#COUPANG_DEAL_3', postedAt:'2026-12-01T21:00' },
+  { id:4, cat:'furniture', platform:'ohouse',  name:'5단 슬라이딩 틈새 수납장',                  price:54900,  was:79000,  img:'', icon:'archive',        link:'#OHOUSE_DEAL_4',  postedAt:'2026-12-01T18:40' },
+  { id:5, cat:'living',    platform:'coupang', name:'대용량 물티슈 100매 x 10팩 (캡형)',         price:12900,  was:0,      img:'', icon:'package',        link:'#COUPANG_DEAL_5', postedAt:'2026-12-01T15:20' },
+  { id:6, cat:'tv',        platform:'coupang', name:'55인치 4K UHD 스마트 TV (벽걸이 설치 포함)', price:549000, was:699000, img:'', icon:'tv',             link:'#COUPANG_DEAL_6', postedAt:'2026-12-01T11:00' },
+  { id:7, cat:'furniture', platform:'ohouse',  name:'원목 무드 거실 수납장 1200',               price:129000, was:169000, img:'', icon:'library',        link:'#OHOUSE_DEAL_7',  postedAt:'2026-11-30T20:00' },
+  { id:8, cat:'fabric',    platform:'ohouse',  name:'사계절 극세사 러그 (200x150)',             price:34900,  was:49000,  img:'', icon:'square-dashed', link:'#OHOUSE_DEAL_8',  postedAt:'2026-11-30T10:30' },
+];
+const DEAL_CATS = [['all','전체'],['tv','가전·TV'],['furniture','가구·수납'],['fabric','패브릭·커튼'],['living','청소·생활']];
+
+/* =================================================================
+   실비 항목 기본값 (만원) — 공식 평균이 아닌 예시값입니다. 견적 후 수정하세요.
+================================================================= */
+const COST_PRESET = {
+  10: { move: 80,  clean: 20, repair: 0 },
+  20: { move: 120, clean: 35, repair: 0 },
+  30: { move: 160, clean: 50, repair: 0 },
+  40: { move: 220, clean: 65, repair: 0 },
+};
+
+/* ---------------- 계산 로직 (window.ISA로 노출 — 테스트용) ---------------- */
+const MAN = 10000;
+// 중개보수 법정 상한요율 (공인중개사법 시행규칙, 2021.10.19 개정)
+const BROKER_SALE  = [[5e7,.006,250000],[2e8,.005,800000],[9e8,.004,null],[12e8,.005,null],[15e8,.006,null],[Infinity,.007,null]];
+const BROKER_LEASE = [[5e7,.005,200000],[1e8,.004,300000],[6e8,.003,null],[12e8,.004,null],[15e8,.005,null],[Infinity,.006,null]];
+function brokerFee(kind, baseWon){
+  const t = kind === 'sale' ? BROKER_SALE : BROKER_LEASE;
+  const [, rate, cap] = t.find(r => baseWon < r[0]);
+  let fee = Math.floor(baseWon * rate);
+  if (cap !== null) fee = Math.min(fee, cap);
+  return { rate, cap, fee, vat: Math.floor(fee * 0.1) };
+}
+// 월세 환산보증금 (원)
+function convertedDeposit(depWon, rentWon){
+  const b = depWon + rentWon * 100;
+  return b < 5e7 ? { base: depWon + rentWon * 70, mult: 70 } : { base: b, mult: 100 };
+}
+// 1주택(무주택 포함) 유상취득 취득세
+function acqTax(priceWon, gt85, first){
+  let ratePct;
+  if (priceWon <= 6e8) ratePct = 1;
+  else if (priceWon <= 9e8) ratePct = Math.round(((priceWon / 1e8) * 2 / 3 - 3) * 10000) / 10000; // 소수점 넷째 자리
+  else ratePct = 3;
+  const tax = Math.floor(priceWon * ratePct / 100);
+  const edu = Math.floor(tax * 0.1);                    // 지방교육세 = 취득세의 10% (1~3% 구간)
+  const nong = gt85 ? Math.floor(priceWon * 0.002) : 0; // 농어촌특별세 (85㎡ 초과)
+  const firstEligible = first && priceWon <= 12e8;
+  const relief = firstEligible ? Math.min(tax, 2000000) : 0;
+  return { ratePct, tax, edu, nong, relief, firstEligible, total: tax - relief + edu + nong };
+}
+// 부동산 매매계약서 인지세 (주택: 1억 이하 비과세)
+function stampSale(priceWon){ return priceWon <= 1e8 ? 0 : priceWon <= 10e8 ? 150000 : 350000; }
+// 대출 약정서 인지세 (금융기관과 50:50 부담, 5천만 이하 비과세)
+function stampLoan(loanWon){ return loanWon <= 5e7 ? 0 : loanWon <= 1e8 ? 70000 : loanWon <= 10e8 ? 150000 : 350000; }
+
+function calcAll(s){
+  const amt = s.amt * MAN, rent = s.rent * MAN, loan = s.loan * MAN;
+  const items = []; // {key,label,won,lines:[[k,v]],note}
+  let base = amt, conv = null;
+  if (s.type === 'wolse'){ conv = convertedDeposit(amt, rent); base = conv.base; }
+  const bf = brokerFee(s.type === 'sale' ? 'sale' : 'lease', base);
+  items.push({ key:'broker', label:'중개보수(복비)', won: bf.fee + (s.vat ? bf.vat : 0),
+    lines: [
+      ...(conv ? [['환산보증금', `${fmtMan(amt)} + 월세×${conv.mult} = ${fmtWon(conv.base)}`]] : []),
+      ['상한요율', `${(bf.rate*100).toFixed(1)}%${bf.cap ? ` (한도 ${fmtWon(bf.cap)})` : ''}`],
+      ['중개보수 상한', fmtWon(bf.fee)],
+      ['부가세 10%', s.vat ? fmtWon(bf.vat) : '미포함'],
+    ],
+    note: '법정 상한이에요. 중개사와 협의해 낮출 수 있고, 간이과세자 중개사면 부가세가 4% 내외로 달라질 수 있어요.' });
+  let acq = null;
+  if (s.type === 'sale'){
+    acq = acqTax(amt, s.area === 'gt85', s.own === 'first');
+    items.push({ key:'acq', label:'취득세·지방교육세·농특세', won: acq.total,
+      lines: [
+        ['취득세율', `${acq.ratePct.toFixed(acq.ratePct % 1 ? 2 : 0)}%`],
+        ['취득세', fmtWon(acq.tax)],
+        ...(acq.relief ? [['생애최초 감면', '−' + fmtWon(acq.relief)]] : []),
+        ['지방교육세 (취득세×10%)', fmtWon(acq.edu)],
+        ['농어촌특별세 (85㎡ 초과 0.2%)', acq.nong ? fmtWon(acq.nong) : '해당 없음'],
+      ],
+      note: (s.own === 'first' && !acq.firstEligible ? '<b>12억 초과 주택은 생애최초 감면 대상이 아니에요.</b> ' : '')
+        + (acq.relief ? '생애최초 감면은 본인·배우자 무주택, 12억 이하, 3년 내 매각·임대 시 추징 등 요건이 있어요(2028년 말까지). 감면 시 지방교육세도 줄어들 수 있지만 여기서는 보수적으로 감면 전 기준으로 계산했어요. ' : '')
+        + '잔금일(또는 등기일) 중 빠른 날부터 60일 안에 신고·납부해요.' });
+    const st = stampSale(amt);
+    const bond = Math.round(amt * 0.0013 / MAN);
+    items.push({ key:'reg', label:'등기·인지세·법무사', won: Math.floor(st/2) + 15000 + (s.costs.lawyer + (s.costs.bond ?? bond)) * MAN,
+      lines: [
+        ['매매계약서 인지세 (매수인 절반)', st ? fmtWon(Math.floor(st/2)) + ` (총 ${fmtWon(st)})` : '비과세 (1억 이하)'],
+        ['등기신청 수수료', fmtWon(15000)],
+        ['법무사 보수 (수정 가능)', fmtMan(s.costs.lawyer)],
+        ['국민주택채권 할인비용 (수정 가능)', fmtMan(s.costs.bond ?? bond)],
+      ],
+      note: '법무사 보수·채권 할인비용은 예시 추정값이에요. 채권은 시가표준액·지역·당일 할인율에 따라 달라지니 법무사 견적으로 수정하세요. 셀프 등기면 법무사 보수를 0으로 바꾸세요.' });
+  } else {
+    const gRate = s.costs.guarRate;
+    const guar = s.type === 'jeonse' ? Math.round(amt * gRate / 100 * 2) : 0;
+    items.push({ key:'reg', label: s.type === 'jeonse' ? '전세보증보험·확정일자' : '확정일자', won: guar + 600,
+      lines: [
+        ...(s.type === 'jeonse' ? [['전세보증보험 (2년, 연 ' + gRate + '% 가정)', fmtWon(guar)]] : []),
+        ['확정일자 (주민센터)', '600원 (온라인 500원)'],
+      ],
+      note: s.type === 'jeonse' ? '보증료율은 보증기관·주택유형·전세가율에 따라 연 0.1~0.2%대로 달라요. 아래 실비 항목에서 요율을 수정할 수 있어요. 정확한 금액은 HUG·HF·SGI에서 조회하세요. 임대차계약서는 인지세 대상이 아니에요.' : '월세도 전입신고+확정일자를 받아야 보증금을 보호받을 수 있어요. 임대차계약서는 인지세 대상이 아니에요.' });
+  }
+  const sl = stampLoan(loan);
+  if (loan > 0) items.push({ key:'loan', label:'대출 인지세 (본인 부담)', won: Math.floor(sl/2),
+    lines: [['대출 약정서 인지세', sl ? `${fmtWon(sl)} 중 본인 50% = ${fmtWon(Math.floor(sl/2))}` : '비과세 (5천만 원 이하)']],
+    note: '금융기관과 반씩 부담해요. 주택담보대출 근저당 설정비는 대부분 은행이 부담해요.' });
+  const c = s.costs;
+  items.push({ key:'move', label:'포장이사', won: c.move * MAN, lines: [['예시 기본값 (수정 가능)', fmtMan(c.move)]], note:'손 없는 날·주말·월말은 비싸져요. 견적은 최소 3곳 비교하세요.' });
+  items.push({ key:'clean', label:'입주청소', won: c.clean * MAN, lines: [['예시 기본값 (수정 가능)', fmtMan(c.clean)]], note:'평당 단가로 견적을 받는 경우가 많아요. 베란다·새시 포함 여부를 확인하세요.' });
+  if (c.repair) items.push({ key:'repair', label:'도배·수리', won: c.repair * MAN, lines: [['직접 입력', fmtMan(c.repair)]], note:'' });
+  const total = items.reduce((a,b) => a + b.won, 0);
+  return { items, total, base, conv, bf, acq };
+}
+
+/* ---------------- 역산기: 예산 안에서 최대 집값(만원) ----------------
+   집값 + calcAll(집값).total <= 예산(보유현금 + 대출가능액) 을 만족하는
+   가장 큰 집값을 이분 탐색으로 1만 원 단위까지 찾아요.
+   부대비용은 집값이 오르면 줄어들지 않으므로(단조 증가) 이분 탐색이 정확해요.
+------------------------------------------------------------------- */
+function maxAffordable(req, budgetMan){
+  const budget = Math.max(0, Math.floor(+budgetMan || 0));
+  const budgetWon = budget * MAN;
+  const fits = p => p * MAN + calcAll({ ...req, amt: p }).total <= budgetWon;
+  if (!fits(0)) return { price: 0, fits: false, budget };
+  let lo = 0, hi = budget;
+  while (lo < hi){
+    const mid = Math.ceil((lo + hi) / 2);
+    if (fits(mid)) lo = mid; else hi = mid - 1;
+  }
+  return { price: lo, fits: true, budget };
+}
+
+window.ISA = { brokerFee, convertedDeposit, acqTax, stampSale, stampLoan, calcAll, maxAffordable };
+
+/* ---------------- 포맷 ---------------- */
+function fmtWon(w){ return Math.round(w).toLocaleString('ko-KR') + '원'; }
+function fmtMan(m){ return (+m || 0).toLocaleString('ko-KR') + '만원'; }
+function korMan(m){
+  m = Math.round(+m || 0); if (!m) return '';
+  const eok = Math.floor(m / 10000), rest = m % 10000;
+  return (eok ? eok + '억 ' : '') + (rest ? rest.toLocaleString('ko-KR') + '만' : '') + '원';
+}
+function manShort(won){ const m = Math.round(won / MAN); return m.toLocaleString('ko-KR'); }
+
+/* ---------------- 상태 ---------------- */
+const LS = 'isafit_v1';
+const DEFAULT = { tab:'home', mode:'fwd', type:'sale', rType:'sale', amt:0, rent:0, loan:0, cash:0, loanCap:0, area:'le85', py:'30', own:'one', vat:true,
+  costs:{ move:160, clean:50, repair:0, lawyer:60, bond:null, guarRate:0.13 }, checks:{} };
+function load(){ try { const s = JSON.parse(localStorage.getItem(LS)); return s ? { ...DEFAULT, ...s, costs:{...DEFAULT.costs, ...(s.costs||{})}, checks: s.checks||{} } : structuredClone(DEFAULT); } catch(e){ return structuredClone(DEFAULT); } }
+let S = load();
+function save(){ try { localStorage.setItem(LS, JSON.stringify(S)); } catch(e){} }
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function icons(){ if (window.lucide) lucide.createIcons(); }
+function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2000); }
+async function copy(text){
+  try { await navigator.clipboard.writeText(text); }
+  catch(e){ const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(_){} ta.remove(); }
+}
+function affButtons(key){
+  const a = AFFILIATE_LINKS[key]; if (!a) return '';
+  const mk = (url, cls, icon, label) => {
+    if (!url) return '';
+    const inner = `<i data-lucide="${icon}"></i>${label}`;
+    return String(url).trim().startsWith('#')
+      ? `<button type="button" class="${cls}" data-partner-empty="1">${inner}</button>`
+      : `<a class="${cls}" href="${esc(url)}" target="_blank" rel="sponsored noopener">${inner}</a>`;
+  };
+  const b = [mk(a.coupang, 'c', 'shopping-cart', '쿠팡'), mk(a.ohouse, 'o', 'sofa', '오늘의집')].filter(Boolean);
+  return b.length ? `<div class="aff" style="${b.length === 1 ? 'grid-template-columns:1fr' : ''}">${b.join('')}</div>` : '';
+}
+
+/* ---------------- 탭 ---------------- */
+function go(tab){
+  S.tab = tab; save();
+  $$('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === tab));
+  $$('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + tab));
+  window.scrollTo({ top: 0 });
+}
+$$('.tab').forEach(t => t.onclick = () => go(t.dataset.tab));
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go);
+  const r = e.target.closest('[data-revmode]'); if (r){ setMode('rev'); go('calc'); }
+  const p = e.target.closest('[data-partner-empty]');
+  if (p){ e.preventDefault(); toast('제휴 링크가 아직 연결되지 않았어요.'); }
+});
+
+/* ---------------- 계산기 UI ---------------- */
+function setSeg(id, v){ $$(`#${id} button`).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); }
+function bindSeg(id, key, after){ $$(`#${id} button`).forEach(b => b.onclick = () => { S[key] = b.dataset.v; save(); after && after(); syncCalc(); }); }
+bindSeg('segType', 'type');
+bindSeg('segArea', 'area');
+bindSeg('segOwn', 'own');
+bindSeg('segRType', 'rType');
+bindSeg('segRArea', 'area');
+bindSeg('segROwn', 'own');
+$$('#segMode button').forEach(b => b.onclick = () => setMode(b.dataset.v));
+/* 평수 칩은 두 모드가 같은 실비 예시값(COST_PRESET)을 함께 써요 */
+function bindPyChips(id){ $$(`#${id} button`).forEach(b => b.onclick = () => { S.py = b.dataset.v; const p = COST_PRESET[S.py]; S.costs.move = p.move; S.costs.clean = p.clean; save(); syncCalc(); }); }
+bindPyChips('#chipPy'); bindPyChips('#chipRPy');
+const numOnly = v => +String(v).replace(/[^\d]/g, '') || 0;
+function bindNum(sel, key){ $(sel).addEventListener('input', e => { S[key] = numOnly(e.target.value); e.target.value = S[key] ? S[key].toLocaleString('ko-KR') : ''; save(); renderCalc(); kor(); }); }
+bindNum('#inAmt', 'amt'); bindNum('#inRent', 'rent'); bindNum('#inLoan', 'loan');
+bindNum('#inCash', 'cash'); bindNum('#inLoanCap', 'loanCap');
+$$('[data-add]').forEach(b => b.onclick = () => { const a = +b.dataset.add; S.amt = a ? S.amt + a : 0; save(); syncCalc(); });
+$$('[data-addr]').forEach(b => b.onclick = () => { const a = +b.dataset.addr; S.rent = a ? S.rent + a : 0; save(); syncCalc(); });
+$$('[data-cash]').forEach(b => b.onclick = () => { const a = +b.dataset.cash; S.cash = a ? S.cash + a : 0; save(); syncCalc(); });
+function kor(){ $('#amtKor').textContent = korMan(S.amt); $('#rentKor').textContent = korMan(S.rent); $('#loanKor').textContent = korMan(S.loan); $('#cashKor').textContent = korMan(S.cash); $('#loanCapKor').textContent = korMan(S.loanCap); }
+
+function setMode(m){
+  S.mode = m === 'rev' ? 'rev' : 'fwd';
+  if (S.mode === 'rev' && S.type === 'wolse') S.rType = 'sale';
+  save(); syncCalc();
+}
+
+function syncCalc(){
+  const rev = S.mode === 'rev';
+  $$('#segMode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.mode));
+  $('#fwdCard').style.display = rev ? 'none' : '';
+  $('#revCard').style.display = rev ? '' : 'none';
+  setSeg('segType', S.type); setSeg('segArea', S.area); setSeg('segOwn', S.own);
+  setSeg('segRType', S.rType); setSeg('segRArea', S.area); setSeg('segROwn', S.own);
+  $$('#chipPy button, #chipRPy button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.py));
+  $('#amtLabel').textContent = S.type === 'sale' ? '매매가' : '보증금';
+  $('#rentField').style.display = S.type === 'wolse' ? '' : 'none';
+  $('#ownField').style.display = S.type === 'sale' ? '' : 'none';
+  $('#revOwnField').style.display = S.rType === 'sale' ? '' : 'none';
+  $('#loanLabel').textContent = S.type === 'sale' ? '주택담보대출 예정액 (선택)' : '전세·월세 대출 예정액 (선택)';
+  $('#inAmt').value = S.amt ? S.amt.toLocaleString('ko-KR') : '';
+  $('#inRent').value = S.rent ? S.rent.toLocaleString('ko-KR') : '';
+  $('#inLoan').value = S.loan ? S.loan.toLocaleString('ko-KR') : '';
+  $('#inCash').value = S.cash ? S.cash.toLocaleString('ko-KR') : '';
+  $('#inLoanCap').value = S.loanCap ? S.loanCap.toLocaleString('ko-KR') : '';
+  kor(); renderCalc();
+}
+
+let lastShare = '';
+function renderCalc(){ if (S.mode === 'rev') renderRev(); else renderFwd(); }
+function renderFwd(){
+  const box = $('#calcResult');
+  if (!S.amt || (S.type === 'wolse' && !S.rent && !S.amt)){
+    box.innerHTML = `<div class="card" style="text-align:center;padding:28px 18px"><p class="sub">거래 금액을 입력하면<br>잔금 날 필요한 현금이 바로 계산돼요.</p></div>`;
+    return;
+  }
+  const r = calcAll(S);
+  const max = Math.max(...r.items.map(i => i.won), 1);
+  const typeTxt = {sale:'매매', jeonse:'전세', wolse:'월세'}[S.type];
+  const amtTxt = S.type === 'wolse' ? `보증금 ${korMan(S.amt)} / 월 ${korMan(S.rent)}` : korMan(S.amt);
+  lastShare = `[이사핏] ${typeTxt} ${amtTxt}\n잔금 날 집값 외 추가 필요 현금: 약 ${manShort(r.total)}만 원\n`
+    + r.items.map(i => `· ${i.label}: ${manShort(i.won)}만 원`).join('\n')
+    + `\n(참고용 계산 · 실제는 중개사·세무사 확인)\n${location.href.split('#')[0]}`;
+  const bondDefault = Math.round(S.amt * MAN * 0.0013 / MAN);
+  box.innerHTML = `
+    <div class="card total">
+      <div class="k">잔금 날 집값 외 추가 필요 현금</div>
+      <div class="v num">총 ${manShort(r.total)}<small>만 원</small></div>
+      <div class="small" style="opacity:.75;margin-top:2px">${typeTxt} ${esc(amtTxt)}${S.type==='sale' ? ' · ' + (S.area==='gt85'?'85㎡ 초과':'85㎡ 이하') : ''}</div>
+      <div class="row2">
+        <button id="btnShare"><i data-lucide="message-circle"></i>카톡에 결과 복사</button>
+        <button id="btnVat"><i data-lucide="${S.vat ? 'check-square' : 'square'}"></i>복비 부가세 ${S.vat ? '포함' : '제외'}</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="h2" style="margin-bottom:14px">항목별 비중</div>
+      <div class="bars">${r.items.map(i => `<div class="b"><div class="t"><span>${i.label}</span><b class="num">${manShort(i.won)}만 원 <span class="muted small">${Math.round(i.won / r.total * 100)}%</span></b></div><div class="bar"><i style="width:${Math.max(2, i.won / max * 100)}%"></i></div></div>`).join('')}</div>
+    </div>
+    <div class="card" style="padding:4px 18px">
+      ${r.items.map(i => `<details><summary>${i.label}<span class="amt num">${fmtWon(i.won)}</span><i data-lucide="chevron-down"></i></summary>
+        <div class="dl">${i.lines.map(([k,v]) => `<div class="r"><span>${k}</span><span class="num">${v}</span></div>`).join('')}${i.note ? `<p class="note">${i.note}</p>` : ''}</div></details>`).join('')}
+    </div>
+    <div class="card">
+      <div class="h2" style="margin-bottom:6px">실비 항목 직접 수정</div>
+      <p class="note" style="margin:0 0 6px">기본값은 공식 평균이 아닌 예시값이에요. 받은 견적으로 바꾸면 총액에 바로 반영돼요.</p>
+      ${costEdit('move','포장이사','만원')}${costEdit('clean','입주청소','만원')}${costEdit('repair','도배·수리','만원')}
+      ${S.type === 'sale' ? costEdit('lawyer','법무사 보수','만원') + costEdit('bond','채권 할인비용','만원', S.costs.bond ?? bondDefault) : ''}
+      ${S.type === 'jeonse' ? costEdit('guarRate','보증보험 연 요율','%') : ''}
+    </div>
+    ${S.type === 'sale' ? `<div class="box box-warn">다주택자·법인·조정대상지역 2주택 이상은 취득세가 8~12%로 중과될 수 있어요. 이 계산은 무주택·1주택(생애최초 포함) 기준이에요.</div>` : ''}
+    <div class="card">
+      <div class="h2">이 시기에 가장 많이 사는 입주 필수템</div>
+      <p class="note" style="margin-top:4px">도어락 교체, 방충망 보수, 멀티탭·수납 정리, 줄눈 시공</p>
+      ${affButtons('essentials')}
+    </div>
+    ${partnerCard()}`;
+  $('#btnShare').onclick = async () => { await copy(lastShare); toast('계산 결과를 복사했어요'); };
+  $('#btnVat').onclick = () => { S.vat = !S.vat; save(); renderCalc(); };
+  bindCostInputs();
+  icons();
+}
+
+/* 실비 항목 입력 — 집값 모드·역산기 모드가 같이 써요 */
+function bindCostInputs(){
+  $$('[data-cost]').forEach(inp => inp.addEventListener('change', e => {
+    const k = e.target.dataset.cost; const v = parseFloat(String(e.target.value).replace(/,/g,''));
+    S.costs[k] = isNaN(v) ? (k === 'bond' ? null : 0) : Math.max(0, v); save(); renderCalc();
+  }));
+}
+
+/* ---------------- 역산기 화면: 내 현금 → 최대 집값 ---------------- */
+function revRequest(){
+  return { type: S.rType === 'jeonse' ? 'jeonse' : 'sale', amt: 0, rent: 0, loan: S.loanCap, area: S.area, py: S.py, own: S.own, vat: S.vat, costs: S.costs };
+}
+function renderRev(){
+  const box = $('#calcResult');
+  const budget = (S.cash || 0) + (S.loanCap || 0);
+  if (!budget){
+    box.innerHTML = `<div class="card" style="text-align:center;padding:28px 18px"><p class="sub">보유 현금과 대출 가능액을 넣으면<br>살 수 있는 최대 집값을 거꾸로 계산해요.</p><p class="note" style="margin-top:8px">예: 보유 현금 1억 + 대출 3억 = 예산 4억</p></div>`;
+    return;
+  }
+  const req = revRequest();
+  const res = maxAffordable(req, budget);
+  const price = res.price;
+  const r = calcAll({ ...req, amt: price });
+  const budgetWon = budget * MAN;
+  const used = price * MAN + r.total;
+  const remain = Math.max(0, budgetWon - used);
+  const denom = Math.max(r.total, 1);
+  const isJeonse = S.rType === 'jeonse';
+  const nameTxt = isJeonse ? '전세 보증금' : '매매가';
+  const max = Math.max(...r.items.map(i => i.won), 1);
+  const bondDefault = Math.round(price * MAN * 0.0013 / MAN);
+  lastShare = `[이사핏] 내 현금으로 가능한 최대 ${nameTxt}: ${manShort(price * MAN)}만 원\n`
+    + `예산 ${manShort(budgetWon)}만 원 (현금 ${manShort(S.cash * MAN)} + 대출 ${manShort(S.loanCap * MAN)})\n`
+    + `부대비용 약 ${manShort(r.total)}만 원 · 남는 예산 ${manShort(remain)}만 원\n`
+    + r.items.map(i => `· ${i.label}: ${manShort(i.won)}만 원`).join('\n')
+    + `\n(참고용 계산 · 실제는 중개사·세무사·은행 확인)\n${location.href.split('#')[0]}`;
+  box.innerHTML = `
+    ${res.fits ? '' : `<div class="box box-warn">예산 ${manShort(budgetWon)}만 원으로는 포장이사·입주청소 같은 부대비용만으로도 모자라요. 아래 실비 항목을 줄이거나 예산을 늘려 보세요.</div>`}
+    <div class="card total">
+      <div class="k">내 현금으로 살 수 있는 최대 ${nameTxt}</div>
+      <div class="v num">${manShort(price * MAN)}<small>만 원</small></div>
+      <div class="small" style="opacity:.75;margin-top:2px">예산 ${korMan(budget)} (현금 ${korMan(S.cash)} + 대출 ${korMan(S.loanCap)})</div>
+      <div class="row2">
+        <button id="btnShare"><i data-lucide="message-circle"></i>카톡에 결과 복사</button>
+        <button id="btnToFwd"><i data-lucide="calculator"></i>부대비용 자세히</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="h2" style="margin-bottom:10px">예산은 이렇게 나뉘어요</div>
+      <div class="kv"><span>${nameTxt}</span><b class="num">${korMan(price)}</b></div>
+      <div class="kv"><span>부대비용 합계</span><b class="num">${korMan(Math.round(r.total / MAN))}</b></div>
+      <div class="kv sep"><span>총 필요 현금</span><b class="num" style="color:var(--main)">${korMan(Math.round(used / MAN))}</b></div>
+      <div class="kv"><span>남는 예산</span><b class="num">${korMan(Math.round(remain / MAN)) || '0원'}</b></div>
+      <p class="note">${res.fits
+        ? '예산을 넘지 않는 마지막 1만 원 단위 금액이에요. 취득세 감면 요건·대출 심사 결과까지 더해지면 실제 가능 금액은 달라질 수 있어요.'
+        : '부대비용 항목을 줄이면 살 수 있는 집값이 바로 다시 계산돼요.'}</p>
+    </div>
+    <div class="card">
+      <div class="h2" style="margin-bottom:14px">부대비용 항목별 비중</div>
+      <div class="bars">${r.items.map(i => `<div class="b"><div class="t"><span>${i.label}</span><b class="num">${manShort(i.won)}만 원 <span class="muted small">${Math.round(i.won / denom * 100)}%</span></b></div><div class="bar"><i style="width:${Math.max(2, i.won / max * 100)}%"></i></div></div>`).join('')}</div>
+    </div>
+    <div class="card" style="padding:4px 18px">
+      ${r.items.map(i => `<details><summary>${i.label}<span class="amt num">${fmtWon(i.won)}</span><i data-lucide="chevron-down"></i></summary>
+        <div class="dl">${i.lines.map(([k, v]) => `<div class="r"><span>${k}</span><span class="num">${v}</span></div>`).join('')}${i.note ? `<p class="note">${i.note}</p>` : ''}</div></details>`).join('')}
+    </div>
+    <div class="card">
+      <div class="h2" style="margin-bottom:6px">실비 항목 직접 수정</div>
+      <p class="note" style="margin:0 0 6px">밭은 견적으로 버꾸면 살 수 있는 최대 집값이 바로 다시 계산돼요.</p>
+      ${costEdit('move', '포장이사', '만원')}${costEdit('clean', '입주청소', '만원')}${costEdit('repair', '도배·수리', '만원')}
+      ${isJeonse ? '' : costEdit('lawyer', '법무사 보수', '만원') + costEdit('bond', '채권 할인비용', '만원', S.costs.bond ?? bondDefault)}
+      ${isJeonse ? costEdit('guarRate', '보증보험 연 요율', '%') : ''}
+    </div>
+    ${isJeonse ? '' : `<div class="box box-warn">다주택자·법인·조정대상지역 2주택 이상은 취득세가 8~12%로 중과될 수 있어요. 이 계산은 무주택·1주택(생애최초 포함) 기준이에요.</div>`}
+    ${partnerCard()}`;
+  $('#btnShare').onclick = async () => { await copy(lastShare); toast('계산 결과를 복사했어요'); };
+  $('#btnToFwd').onclick = () => { S.type = isJeonse ? 'jeonse' : 'sale'; S.amt = price; S.mode = 'fwd'; save(); syncCalc(); go('calc'); };
+  bindCostInputs();
+  icons();
+}
+
+/* ---------------- 견적·가입 제휴 카드 ---------------- */
+const PARTNER_KEYS = ['internet', 'moving_quote', 'cleaning_quote'];
+function partnerCard(){
+  const rows = PARTNER_KEYS.map(k => {
+    const a = AFFILIATE_LINKS[k];
+    const url = a && typeof a.url === 'string' ? a.url.trim() : '';
+    if (!url) return '';
+    const inner = `<span class="ic"><i data-lucide="${esc(a.icon || 'link')}"></i></span><span class="tx"><b>${esc(a.label)}</b><span>${esc(a.sub || '')}</span></span><i data-lucide="chevron-right" class="go"></i>`;
+    return url.startsWith('#')
+      ? `<button type="button" data-partner-empty="1">${inner}</button>`
+      : `<a href="${esc(url)}" target="_blank" rel="sponsored noopener">${inner}</a>`;
+  }).join('');
+  if (!rows) return '';
+  return `<div class="card">
+    <div class="h2">이사 가기 전 견적·지원금 챙기기</div>
+    <p class="note" style="margin:4px 0 12px">인터넷 설치·이전, 포장이사 비교견적, 입주청소 견적을 미리 받아 두면 잔금 날 필요한 현금을 정확히 맞출 수 있어요.</p>
+    <div class="partner">${rows}</div>
+    <p class="note" style="margin:10px 0 0">가입·계약 전 악정 기간과 위약금, 추가 요금을 꼭 확인하세요. 표시된 견적은 업체에 따라 달라져요.</p>
+  </div>`;
+}
+function renderPartner(){
+  const el = $('#homePartner'); if (!el) return;
+  const html = partnerCard();
+  el.style.display = html ? '' : 'none';
+  el.innerHTML = html;
+  icons();
+}
+function costEdit(key, label, unit, val){
+  const v = val ?? S.costs[key];
+  return `<div class="edit"><label for="c_${key}">${label}</label><div class="inp"><input id="c_${key}" data-cost="${key}" type="text" inputmode="decimal" value="${v}" class="num"><span>${unit}</span></div></div>`;
+}
+
+/* ---------------- 핫딜 ---------------- */
+let dealCat = 'all';
+function ago(iso){
+  const d = (Date.now() - new Date(iso).getTime()) / 60000;
+  if (d < 60) return `${Math.max(1, Math.floor(d))}분 전`;
+  if (d < 1440) return `${Math.floor(d/60)}시간 전`;
+  if (d < 10080) return `${Math.floor(d/1440)}일 전`;
+  return iso.slice(5,10).replace('-', '.');
+}
+function dealCard(it){
+  const cat = DEAL_CATS.find(c => c[0] === it.cat)?.[1] || '';
+  const off = it.was > it.price ? Math.round((1 - it.price / it.was) * 100) : 0;
+  const pf = it.platform === 'ohouse' ? ['pf-ohouse','오늘의집'] : ['pf-coupang','쿠팡'];
+  return `<a class="deal" href="${esc(it.link)}" target="_blank" rel="sponsored noopener">
+    <div class="thumb">${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy">` : `<i data-lucide="${esc(it.icon || 'package')}"></i>`}</div>
+    <div class="info">
+      <div><span class="badge">${cat}</span></div>
+      <div class="name">${esc(it.name)}</div>
+      <div class="price num">${off ? `<span class="off">${off}%</span>` : ''}${it.price.toLocaleString('ko-KR')}원${it.was > it.price ? `<s>${it.was.toLocaleString('ko-KR')}원</s>` : ''}</div>
+      <div class="meta"><span class="badge ${pf[0]}">${pf[1]}</span><span>${ago(it.postedAt)}</span></div>
+    </div></a>`;
+}
+function renderDeals(){
+  $('#dealCats').innerHTML = DEAL_CATS.map(([k,l]) => `<button class="chip" data-cat="${k}" aria-pressed="${k === dealCat}">${l}</button>`).join('');
+  $$('#dealCats .chip').forEach(c => c.onclick = () => { dealCat = c.dataset.cat; renderDeals(); });
+  const q = $('#dealQ').value.trim().toLowerCase();
+  const list = DEAL_ITEMS.filter(it => (dealCat === 'all' || it.cat === dealCat) && (!q || it.name.toLowerCase().includes(q)));
+  $('#dealDemo').innerHTML = DEMO_MODE ? `<div class="box box-warn" style="margin-top:12px">예시 상품이에요. 가격·재고는 링크에서 꼭 확인하세요.</div>` : '';
+  $('#dealList').innerHTML = list.length ? list.map(dealCard).join('') : `<p class="sub" style="padding:28px 0;text-align:center">검색 결과가 없어요.</p>`;
+  $('#homeDeals').innerHTML = DEAL_ITEMS.slice(0, 4).map(dealCard).join('');
+  icons();
+}
+$('#dealQ').addEventListener('input', renderDeals);
+
+/* ---------------- 체크리스트 ---------------- */
+const CHECKLIST = [
+  { id:'d30', title:'D-30', desc:'한 달 전', items:[
+    { id:'c1', t:'이사업체 견적 3곳 비교·예약', tip:'방문 견적을 받아야 추가요금 분쟁이 줄어요. 계약서에 사다리차·에어컨 이전 포함 여부를 꼭 적으세요.', aff:'box' },
+    { id:'c2', t:'입주청소·줄눈·탄성코트 예약', tip:'인기 날짜는 한 달 전에 마감돼요. 줄눈은 입주청소 후 시공하는 게 순서예요.', aff:'grout' },
+    { id:'c3', t:'등기부등본 확인 (근저당·압류)', tip:'계약 전·잔금 전·잔금 당일 세 번 확인하세요. 인터넷등기소에서 700원이면 열람돼요.' },
+    { id:'c4', t:'대출 실행일·잔금일 은행과 확정', tip:'대출 심사는 2~4주 걸릴 수 있어요. 잔금일 오전 실행으로 요청하세요.' },
+    { id:'c5', t:'자녀 전학·어린이집 대기 신청', tip:'전학은 전입신고 후 가능해요. 어린이집은 아이사랑 포털에서 미리 대기 신청해 두세요.' },
+  ]},
+  { id:'d7', title:'D-7', desc:'일주일 전', items:[
+    { id:'c6', t:'인터넷·TV·가스 이전 신청', tip:'인터넷 이전 설치는 일주일 전 예약이 안전해요. 가스는 새 집에서 안전점검 후 개통돼요.', aff:'multitap' },
+    { id:'c7', t:'관리비·공과금 정산 예약', tip:'관리사무소에 이사 날짜를 알리면 정산서를 미리 받아요. 장기수선충당금은 집주인에게 돌려받는 돈이에요(세입자).' },
+    { id:'c8', t:'버릴 가구·가전 대형폐기물 신고', tip:'구청 홈페이지나 앱으로 신고하면 스티커 대신 신고번호로 배출할 수 있어요. 소형가전은 무상수거 서비스를 이용하세요.' },
+    { id:'c9', t:'새 집 방충망·도어락 점검', tip:'도어락 비밀번호는 입주 당일 바로 바꾸세요. 전 거주자 등록 카드·지문도 삭제!', aff:'doorlock' },
+  ]},
+  { id:'dday', title:'이사 당일', desc:'잔금·입주', items:[
+    { id:'c10', t:'잔금 전 등기부등본 최종 확인', tip:'잔금 송금 직전에 한 번 더 떼 보세요. 그 사이 새로운 근저당이 생기지 않았는지 확인!' },
+    { id:'c11', t:'전입신고 & 확정일자', tip:'잔금 치른 당일 바로 주민센터/정부24로 신청해야 대항력이 생겨요. 대항력은 다음 날 0시부터 효력이 있어요.' },
+    { id:'c12', t:'가스·전기·수도 계량기 사진', tip:'입주 시점 계량기 숫자를 사진으로 남기면 정산 분쟁이 없어요.' },
+    { id:'c13', t:'하자·파손 사진 기록', tip:'벽지 찢김·바닥 찍힘을 날짜 나오게 찍어 두면 퇴거 때 원상복구 분쟁을 막아요.' },
+  ]},
+  { id:'after', title:'입주 후', desc:'일주일 안에', items:[
+    { id:'c14', t:'취득세 신고·납부 (매매)', tip:'잔금일부터 60일 안에 해야 가산세가 없어요. 보통 법무사가 등기 때 함께 처리해요.' },
+    { id:'c15', t:'주소 변경 (은행·카드·보험·차량)', tip:'정부24·우체국 주소이전 서비스를 쓰면 한 번에 여러 곳을 바꿀 수 있어요.' },
+    { id:'c16', t:'방충망·실리콘·멀티탭 정리', tip:'겨울이라도 방충망 틈은 미리 막아 두세요. 모헤어 테이프로 쉽게 보수돼요.', aff:'screen' },
+    { id:'c17', t:'이웃 인사 (입주 떡·소포장 선물)', tip:'공사·이사 소음 양해를 구하면 첫인상이 달라져요. 소포장 떡이나 간식이면 충분해요.', aff:'gift' },
+    { id:'c18', t:'입주 후 대청소 마무리', tip:'새 집 증후군이 걱정되면 2~3일 환기를 충분히 하고 들어가세요.', aff:'clean' },
+  ]},
+];
+let openCk = null;
+function renderCheck(){
+  const all = CHECKLIST.flatMap(s => s.items), done = all.filter(i => S.checks[i.id]).length;
+  const pct = Math.round(done / all.length * 100);
+  $('#ckPct').textContent = `${done}/${all.length} · ${pct}%`;
+  $('#ckBar').style.width = pct + '%';
+  $('#ckList').innerHTML = CHECKLIST.map(st => {
+    const d = st.items.filter(i => S.checks[i.id]).length;
+    return `<div class="stage ${d === st.items.length ? 'done' : ''}"><span class="dot"></span>
+      <div class="stage-h"><b>${st.title}</b><span class="small muted">${st.desc} · ${d}/${st.items.length}</span></div>
+      ${st.items.map(it => `<div class="ck ${S.checks[it.id] ? 'on' : ''} ${openCk === it.id ? 'open' : ''}">
+        <button class="ck-row" data-ck="${it.id}"><span class="ck-box"><i data-lucide="check"></i></span><span class="ck-t">${it.t}</span></button>
+        <div class="ck-tip"><b>꿀팁</b> ${it.tip}${it.aff ? affButtons(it.aff) : ''}</div></div>`).join('')}
+    </div>`;
+  }).join('');
+  $$('[data-ck]').forEach(b => b.onclick = () => {
+    const id = b.dataset.ck; S.checks[id] = !S.checks[id]; openCk = id; save(); renderCheck(); renderHomeCheck();
+  });
+  icons();
+}
+function renderHomeCheck(){
+  $('#homeCheck').innerHTML = CHECKLIST.map(st => {
+    const d = st.items.filter(i => S.checks[i.id]).length;
+    return `<div class="edit" style="cursor:pointer" data-go="check"><span style="display:flex;align-items:center;gap:10px;flex:1"><b style="width:64px">${st.title}</b><span class="sub small">${st.items[0].t} 외 ${st.items.length - 1}개</span></span><span class="num small" style="color:var(--main);font-weight:700">${d}/${st.items.length}</span></div>`;
+  }).join('');
+}
+$('#ckReset').onclick = () => { if (!confirm('체크 기록을 모두 지울까요?')) return; S.checks = {}; openCk = null; save(); renderCheck(); renderHomeCheck(); toast('초기화했어요'); };
+$('#hdrShare').onclick = async () => { await copy(`이사 부대비용 계산기 · 이사핏\n${location.href.split('#')[0]}`); toast('링크를 복사했어요'); };
+
+/* ---------------- 시작 ---------------- */
+syncCalc(); renderDeals(); renderCheck(); renderHomeCheck(); renderPartner(); go(S.tab || 'home'); icons();
+</script>
+</body>
+</html>
